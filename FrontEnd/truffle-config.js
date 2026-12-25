@@ -1,6 +1,6 @@
 const path = require("path");
 var HDWalletProvider = require("truffle-hdwallet-provider");
-data = "3BE52D87BE2A210E768FB420590222482AB61305B406B9F7D630AD3A95D71331"
+data = process.env.DEPLOYER_PRIVATE_KEY
 module.exports = {
   // See <http://truffleframework.com/docs/advanced/configuration>
   // to customize your Truffle configuration!
@@ -13,13 +13,13 @@ module.exports = {
     },
     ropsten: {
       provider: function() {
-        return new HDWalletProvider(data, "https://ropsten.infura.io/v3/46770654a6f6479489228ef81a5b797a")
+        return new HDWalletProvider(data, "https://ropsten.infura.io/v3/" + process.env.INFURA_PROJECT_ID)
       },
       network_id: 3
     },
     kovan: {
       provider: function() {
-        return new HDWalletProvider(data, "https://kovan.infura.io/v3/46770654a6f6479489228ef81a5b797a")
+        return new HDWalletProvider(data, "https://kovan.infura.io/v3/" + process.env.INFURA_PROJECT_ID)
       },
       network_id: 42
     },
