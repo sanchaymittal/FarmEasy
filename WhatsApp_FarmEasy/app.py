@@ -4,6 +4,7 @@ from twilio.twiml.messaging_response import MessagingResponse
 import sqlite3
 from web3 import Web3
 import json
+import os
 # from sqlite3 import Error
 
 app = Flask(__name__)
@@ -37,7 +38,7 @@ def sms_reply():
         con = sqlite3.connect('mydatabase.db')
         print(str(resp))
         cursorObj = con.cursor()
-        cursorObj.execute("insert into Users values('"+request.form.get('From').split(":")[1]+"','67a8abd0e1c12c86f42a3f1e325c1090c9c1c6815716f17401aebe9e8af023d8','0x69dcc8b47a58b981474572c261ac10018c06c3c4')")
+        cursorObj.execute("insert into Users values('"+request.form.get('From').split(":")[1]+"','"+os.environ["FARMEASY_PRIVATE_KEY"]+"','0x69dcc8b47a58b981474572c261ac10018c06c3c4')")
         con.commit()
         con.close()
         fromnum = request.form.get('From')
@@ -59,7 +60,6 @@ def sms_reply():
     return str(resp)
 # @app.route("/createTable", methods=['GET'])
 # def createTable():
-# 	# uri = "mongodb://krishimitra:XXuLZJJrzGK2USf332d6qUooD8CFYw828P76SDVh0Smi7DTzNCSrmszWvw9fZntnn3ZCiqt4TSWrJyI7OlVCqA==@krishimitra.mongo.cosmos.azure.com:10255/?ssl=true&replicaSet=globaldb&maxIdleTimeMS=120000&appName=@krishimitra@"
 # 	# client = MongoClient(uri, ssl=True)
 # 	# db = client.qwerty
 # 	# resp = db.qwerty.find({ id: "WakefieldFamily"})
@@ -76,13 +76,12 @@ def sms_reply():
 # def insertValue():
 # 	con = sqlite3.connect('mydatabase.db')
 # 	cursorObj = con.cursor()
-# 	cursorObj.execute("INSERT INTO Users VALUES(1, '67a8abd0e1c12c86f42a3f1e325c1090c9c1c6815716f17401aebe9e8af023d8')")
 # 	con.commit()
 # 	return "aadasd"
 
 
 def addProduct():
-    w3 = Web3(Web3.HTTPProvider("https://kovan.infura.io/v3/311ef590f7e5472a90edfa1316248cff"))
+    w3 = Web3(Web3.HTTPProvider("https://kovan.infura.io/v3/" + os.environ["INFURA_PROJECT_ID"]))
     w3.eth.defaultAccount = Web3.toChecksumAddress("0x69dcc8b47a58b981474572c261ac10018c06c3c4")
     ca=Web3.toChecksumAddress('0xBe94Cd32042fd54442854dE18046Cec6Deb80F48')
     abi= '''[
@@ -372,7 +371,7 @@ def addProduct():
         'gasPrice': w3.toWei('1', 'gwei'),
         'nonce': nonce,
     })
-    private_key = b"\xb2\\}\xb3\x1f\xee\xd9\x12''\xbf\t9\xdcv\x9a\x96VK-\xe4\xc4rm\x03[6\xec\xf1\xe5\xb3d"
+    private_key = bytes.fromhex(os.environ["FARMEASY_PRIVATE_KEY"].replace("0x", "", 1))
     signed_txn = w3.eth.account.sign_transaction(txn, private_key=private_key)
     w3.eth.sendRawTransaction(signed_txn.rawTransaction)
     return str(w3.toHex(w3.keccak(signed_txn.rawTransaction)))
